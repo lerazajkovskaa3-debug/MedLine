@@ -2,6 +2,8 @@
 
 namespace App\Actions\Fortify;
 
+use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
@@ -21,13 +23,13 @@ class CreateNewUser implements CreatesNewUsers
     {
         Validator::make($input, [
             ...$this->profileRules(),
+            'login' => ['required', 'string', 'alpha_dash:ascii', 'max:255',
+            Rule::unique(User::class)],
             'password' => $this->passwordRules(),
         ])->validate();
-
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-        ]);
+    
+        return User::create(Arr::only($input, [
+            'lastname', 'firstname', 'middlename', 'tel', 'email', 'login', 'password',
+            ]));
     }
 }
